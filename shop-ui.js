@@ -53,6 +53,18 @@
   function isAdmin() {
     try { return window.sessionStorage.getItem(SESSION) === '1'; } catch (e) { return false; }
   }
+  // 관리자 버튼은 일반 이용자에게 보이지 않는다. 주소 끝에 #admin을 붙여 열면(또는 이미 로그인 중이면) 이 탭에서 보인다.
+  // 화면 정리용일 뿐 보안 장치는 아니다. 관리자 기능은 모두 그 기기 안의 시연 데이터만 바꾼다.
+  const REVEAL = 'ieum.v1.adminVisible';
+  function adminVisible() {
+    if (isAdmin()) return true;
+    try {
+      if (location.hash === '#admin') window.sessionStorage.setItem(REVEAL, '1');
+      return window.sessionStorage.getItem(REVEAL) === '1';
+    } catch (e) {
+      return location.hash === '#admin';
+    }
+  }
   function setAdmin(on) {
     try {
       if (on) window.sessionStorage.setItem(SESSION, '1');
@@ -349,6 +361,7 @@
   function renderAdmin() {
     const on = isAdmin();
     $('adminTab').hidden = !on;
+    $('adminBtn').hidden = !adminVisible();
     $('adminBtn').textContent = on ? '관리자 모드' : '관리자';
     $('adminBtn').classList.toggle('on', on);
     $('adminBody').hidden = !on;
@@ -448,6 +461,8 @@
   });
 
   $('adminBtn').addEventListener('click', openAdmin);
+  window.addEventListener('hashchange', renderAdmin);
+  window.addEventListener('popstate', renderAdmin);
   $('adminForm').addEventListener('submit', submitAdmin);
 
   $('redeemForm').addEventListener('submit', function (e) {

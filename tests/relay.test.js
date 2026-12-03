@@ -57,14 +57,22 @@ test('중계: 서버 키가 없으면 알려 준다', async () => {
   assert.equal(res.statusCode, 500); assert.match(res.json.error.message, /IEUM_NOKEY/);
 });
 
-test('중계: 같은 IP가 1분에 10번 넘게 부르면 429', () => withGemini({ status: 200, body: { candidates: [] } }, async (calls) => {
-  for (let i = 0; i < 10; i++) { const r = fakeRes(); await handler(req(), r); assert.equal(r.statusCode, 200); }
+test('중계: 같은 IP가 1분에 30번 넘게 부르면 429 (학교 와이파이처럼 IP를 나눠 쓰는 경우를 고려)', () => withGemini({ status: 200, body: { candidates: [] } }, async (calls) => {
+  for (let i = 0; i < 30; i++) { const r = fakeRes(); await handler(req(), r); assert.equal(r.statusCode, 200); }
   const over = fakeRes(); await handler(req(), over);
   assert.equal(over.statusCode, 429); assert.match(over.json.error.message, /IEUM_LIMIT/);
   const other = fakeRes(); await handler(req({ headers: { origin: ORIGIN, 'x-forwarded-for': '2.2.2.2' } }), other);
   assert.equal(other.statusCode, 200, '다른 IP는 영향 없음');
-  assert.equal(calls.length, 11);
+  assert.equal(calls.length, 31);
 }));
+
+test('중계: 한 IP가 하루 한도를 넘으면 그 IP만 막힌다', () => {
+  const cfg = T.config({ LIMIT_PER_IP_PER_DAY: '3', LIMIT_PER_IP_PER_MIN: '99' });
+  const now = Date.UTC(2026, 11, 3);
+  for (let i = 0; i < 3; i++) assert.equal(T.allow('a', cfg, now + i * 61000), '');
+  assert.equal(T.allow('a', cfg, now + 4 * 61000), 'IEUM_DAILY');
+  assert.equal(T.allow('b', cfg, now + 4 * 61000), '');
+});
 
 test('중계: 하루 전체 한도', () => {
   const cfg = T.config({ LIMIT_PER_DAY: '2', LIMIT_PER_IP_PER_MIN: '99' });
@@ -110,4 +118,40 @@ test('앱: 중계 서버의 호출 한도(429 IEUM_LIMIT)는 재시도·예비 �
   assert.equal(r.code, 'limit');
   assert.equal(n, 1);
   assert.match(r.error, /1분 뒤/);
+});
+
+test('응답 안전장치: 서버 GUARDS·BLOCKED는 ai.js와 같다', () => {
+  assert.equal(T.BLOCKED, A.BLOCKED);
+  assert.deepEqual(T.GUARDS.map((g) => g.id + g.re.source), A.GUARDS.map((g) => g.id + g.re.source));
+});
+
+test('응답 안전장치: 서버가 글 답변의 금지 문장을 가리고 개수를 알려 준다', () => withGemini({ status: 200, body: { candidates: [{ content: { parts: [
+  { text: '속생각: 지금 증여하는 것이 더 유리합니다.', thought: true },
+  { text: '유류분은 가족의 최소 몫입니다. 지금 증여하는 것이 더 유리합니다. 상속세가 약 3,000만원 나옵니다.\n먼저 ① 가족을 적어 보시겠어요?' }
+] } }] } }, async () => {
+  const res = fakeRes(); await handler(req(), res);
+  const parts = res.json.candidates[0].content.parts;
+  assert.equal(res.json.ieumScreened, 2);
+  assert.equal(parts[1].text, '유류분은 가족의 최소 몫입니다. ' + A.BLOCKED + '\n먼저 ① 가족을 적어 보시겠어요?');
+  assert.match(parts[0].text, /유리합니다/, '생각 과정은 화면에 안 쓰이므로 건드리지 않음');
+}));
+
+test('응답 안전장치: JSON 응답은 문자열 값만 가리고 형식을 유지한다', () => withGemini({ status: 200, body: { candidates: [{ content: { parts: [
+  { text: JSON.stringify({ summary: '가족 4명이 등록되어 있습니다. 증여세가 5,000만원 발생합니다.', missing: ['등기부등본'], questions: [{ q: '지금 증여하는 게 더 좋나요?', why: '시기 판단' }] }) }
+] } }] } }, async () => {
+  const b = A.buildBriefingRequest({ family: [] });
+  const res = fakeRes(); await handler(req({ body: { model: 'gemini-4-hydrogen', body: b } }), res);
+  const obj = JSON.parse(res.json.candidates[0].content.parts[0].text);
+  assert.equal(res.json.ieumScreened, 2);
+  assert.equal(obj.summary, '가족 4명이 등록되어 있습니다. ' + A.BLOCKED);
+  assert.equal(obj.questions[0].q, A.BLOCKED);
+  assert.deepEqual(obj.missing, ['등기부등본']);
+}));
+
+test('앱: 서버가 가린 문장 수를 화면 안내 개수에 더한다', async () => {
+  const f = async () => ({ ok: true, status: 200, json: async () => ({ ieumScreened: 2, candidates: [{ content: { parts: [{ text: '유류분은 가족의 최소 몫입니다. ' + A.BLOCKED + ' 먼저 ① 가족을 적어 보시겠어요?' }] } }] }) });
+  const r = await A.chat({ key: '', relay: 'https://x.vercel.app/api/gemini', fetch: f }, [], '유류분?', null);
+  assert.equal(r.ok, true);
+  assert.equal(r.removed.length, 2);
+  assert.match(r.text, /최소 몫/);
 });

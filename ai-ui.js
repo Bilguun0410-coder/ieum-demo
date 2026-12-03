@@ -293,7 +293,7 @@
   function renderChat() {
     const log = $('chatLog');
     if (!chat.length) {
-      log.innerHTML = '<p class="chat-empty">무엇이든 물어보세요. 아래 예시를 눌러도 됩니다.</p>';
+      log.innerHTML = '<p class="chat-empty">무엇이든 물어보세요. 위의 자주 묻는 질문을 눌러도 됩니다.</p>';
       return;
     }
     const canSpeak = 'speechSynthesis' in window;

@@ -44,11 +44,15 @@ async function step(name, fn) {
   // 실제 Gemini 대신 가짜 응답 (요청 형식 확인용)
   const aiCalls = [];
   let aiMode = 'ok';
-  await page.route('https://generativelanguage.googleapis.com/**', async (route) => {
+  const fakeAi = async (route) => {
     const req = route.request();
-    const body = JSON.parse(req.postData() || '{}');
-    aiCalls.push({ url: req.url(), key: req.headers()['x-goog-api-key'], body });
-    if (aiMode === 'quota') return route.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ error: { message: 'Resource exhausted' } }) });
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, x-goog-api-key' };
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    const posted = JSON.parse(req.postData() || '{}');
+    const relay = /vercel\.app/.test(req.url()); // 중계 서버로 간 요청은 { model, body } 모양
+    const body = relay ? posted.body : posted;
+    aiCalls.push({ url: req.url(), key: req.headers()['x-goog-api-key'], body, relay, model: relay ? posted.model : '' });
+    if (aiMode === 'quota') return route.fulfill({ status: 429, headers: cors, contentType: 'application/json', body: JSON.stringify({ error: { message: 'Resource exhausted' } }) });
     const text = JSON.stringify(body);
     let out;
     if (/inlineData/.test(text)) {
@@ -63,8 +67,10 @@ async function step(name, fn) {
     } else {
       out = '유류분은 상속인에게 법이 보장하는 최소한의 몫입니다. 지금 증여하시는 게 더 좋습니다. 자세한 내용은 전문가와 확인하세요.';
     }
-    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text: out }] }, finishReason: 'STOP' }] }) });
-  });
+    return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text: out }] }, finishReason: 'STOP' }] }) });
+  };
+  await page.route('https://generativelanguage.googleapis.com/**', fakeAi);
+  await page.route('https://*.vercel.app/**', fakeAi);
   let dialogMsg = '';
   let dialogAccept = true;
   page.on('dialog', async (d) => {
@@ -406,6 +412,12 @@ async function step(name, fn) {
   });
 
   // ===================== 관리자 =====================
+  await step('관리자 버튼은 평소에 숨겨져 있고, 주소에 #admin을 붙이면 보인다', async () => {
+    assert.equal(await page.locator('#adminBtn').isVisible(), false);
+    await page.evaluate(() => { location.hash = 'admin'; });
+    await page.waitForSelector('#adminBtn', { state: 'visible' });
+  });
+
   await step('관리자: 비밀번호 만들기(불일치 오류) → 관리자 탭 표시, 매출 집계', async () => {
     assert.equal(await page.locator('#adminTab').isVisible(), false);
     await page.click('#adminBtn');
@@ -462,11 +474,16 @@ async function step(name, fn) {
   });
 
   // ===================== AI (가짜 응답) =====================
-  await step('AI 키 없이 누르면 안내만 하고 요청하지 않는다', async () => {
+  await step('관리자 키가 없으면 중계 서버로 보내고, 요청에 키를 싣지 않는다', async () => {
     await tab('assistant');
     await page.click('#quickQs .chip-q');
-    assert.match(await page.textContent('#chatStatus'), /AI 연결이 아직/);
-    assert.equal(aiCalls.length, 0);
+    await page.waitForFunction(() => document.querySelectorAll('#chatLog .msg.model, #chatLog .bubble.model, #chatLog [data-role="model"]').length > 0 || /답을 쓰는 중/.test(document.body.innerText) === false);
+    await page.waitForTimeout(300);
+    assert.equal(aiCalls.length, 1);
+    assert.equal(aiCalls[0].relay, true);
+    assert.equal(aiCalls[0].key, undefined);
+    assert.match(aiCalls[0].url, /\/api\/gemini$/);
+    await page.click('[data-action="chat-clear"]').catch(() => {});
   });
 
   await step('관리자 AI 설정: 키 저장(화면에 다시 표시 안 함), 연결 테스트는 횟수 차감 없음', async () => {

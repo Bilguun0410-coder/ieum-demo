@@ -16,14 +16,16 @@ Gemini API 키는 이 서버의 환경변수에만 있고, 브라우저와 저�
    ③ 형식 정리: systemInstruction·contents·generationConfig만 남김
    ④ 안전 규칙: 서버 고정 규칙(세액·유불리·법적 효력 판단 금지)을 항상 앞에 붙임
    ⑤ 번호 가림: 계좌·주민·전화번호처럼 보이는 번호를 •••• 로 바꿈
-   ⑥ 호출 제한: IP당 1분 10회, 서버 전체 1분 60회, 하루 1000회
+   ⑥ 호출 제한: IP당 1분 30회·하루 150회, 서버 전체 1분 60회·하루 1000회
+      (학교 와이파이처럼 여러 명이 IP 하나를 나눠 쓰는 경우를 고려)
    ⑦ 키 첨부: 환경변수 GEMINI_API_KEY를 붙여 전달
+   ⑧ 응답 검사: 세액 추정·유불리 권유·법적 효력 단정 문장을 가리고 개수(ieumScreened)를 알려 줌
         │
         ▼
 [Google Gemini API]
         │  응답
         ▼
-   브라우저(ai.js)에서 한 번 더: 세액 추정·유불리 권유 문장 가림(screen), 재시도·예비 모델 전환
+   브라우저(ai.js)에서 한 번 더 검사(screen) — 관리자 키로 직접 부를 때도 안전장치가 남도록. 재시도·예비 모델 전환
 ```
 
 관리자가 화면에서 키를 직접 넣은 기기는 예전처럼 Gemini를 바로 부릅니다(개발·점검용).
@@ -34,7 +36,7 @@ Gemini API 키는 이 서버의 환경변수에만 있고, 브라우저와 저�
 | --- | --- |
 | `api/gemini.js` | 중계 함수 (위 ①~⑦) |
 | `vercel.json` | 실행 지역(iad1), 최대 실행 시간 60초 |
-| `../tests/relay.test.js` | 서버 테스트 9개 (`node --test tests/relay.test.js`) |
+| `../tests/relay.test.js` | 서버 테스트 14개 (`node --test tests/relay.test.js`) |
 
 ## 배포 (처음 한 번)
 
@@ -57,11 +59,12 @@ npx vercel --prod                                 # 실제 주소로 배포
 | --- | --- |
 | `ALLOWED_ORIGINS` | `https://bilguun0410-coder.github.io,http://localhost:8000,http://127.0.0.1:8000` |
 | `ALLOWED_MODELS` | `gemini-4-hydrogen,gemini-flash-latest,gemini-3.5-flash-lite,gemini-3.1-flash-lite` |
-| `LIMIT_PER_IP_PER_MIN` / `LIMIT_PER_MIN` / `LIMIT_PER_DAY` | `10` / `60` / `1000` |
+| `LIMIT_PER_IP_PER_MIN` / `LIMIT_PER_IP_PER_DAY` | `30` / `150` |
+| `LIMIT_PER_MIN` / `LIMIT_PER_DAY` | `60` / `1000` |
 
 ## 한계
 
 - 호출 횟수는 서버 메모리에서 셉니다. 서버 인스턴스가 여러 개 뜨면 각자 따로 세므로 정확한 상한은 아닙니다. 요금은 Google 쪽 예산 알림으로 한 번 더 막습니다.
 - 주소(Origin) 확인은 브라우저 요청을 거르는 장치입니다. 브라우저가 아닌 프로그램은 주소를 꾸밀 수 있어서, 호출 제한이 실제 방어선입니다.
 - Vercel 요청 크기 한도(약 4.5MB) 때문에 큰 사진은 서버를 거쳐 보낼 수 없습니다. 3MB 이하 사진을 쓰세요.
-- **AI 응답 문장 검사(screen)는 아직 브라우저에서만 합니다.** 서버에서도 검사하는 작업은 12/6까지 남은 일입니다.
+- 응답 검사 규칙(GUARDS)은 `ai.js`와 서버에 같은 내용으로 두 번 있습니다. 한쪽만 고치면 테스트가 실패하도록 해 두었습니다.

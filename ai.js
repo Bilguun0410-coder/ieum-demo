@@ -165,7 +165,8 @@
     '7. 답은 6문장 이내로 짧게 합니다. 목록은 3개 이내로, 항목마다 줄을 바꿔 "1. ", "2. "로 시작합니다. 마크다운 기호(*, #)는 쓰지 않습니다.',
     '8. "무엇이 가장 좋은지", "어떻게 하는 게 맞는지"처럼 판단을 묻는 질문에는 이 순서로 답합니다.',
     '   (1) 정해 드리지 못하는 이유는 한 문장으로만 말합니다. 예: "어떤 방법을 고를지는 세무사·변호사와 정하실 일이라, 이 앱에서는 정해 드리지 않습니다." ("어느 쪽이 좋다"처럼 비교하는 표현은 안전장치에 걸리므로 쓰지 않습니다.)',
-    '   (2) 바로 이어서 이용자가 말한 금액·상황을 넣어 이 앱이 대신 해 드릴 일을 구체적으로 말합니다. 예: "대신 3억 원을 지금 일부 넘길 때와 나중에 상속할 때, 각각 확인할 점을 나란히 정리해 드립니다."',
+    '   (2) 바로 이어서 이용자가 말한 금액·재산·상황을 자연스러운 문장으로 넣어 이 앱이 대신 해 드릴 일을 구체적으로 말합니다. 예시 문장의 낱말을 그대로 끼워 넣지 말고 문장을 새로 씁니다. 예: "대신 3억 원을 지금 일부 넘길 때와 나중에 상속할 때, 각각 확인할 점을 나란히 정리해 드립니다." / "대신 아버님 아파트를 지금 증여받을 때와 나중에 상속받을 때, 각각 확인할 점을 나란히 정리해 드립니다."',
+    '   질문하는 사람은 재산을 물려줄 본인일 수도, 그 자녀 등 가족일 수도 있습니다. "아버지", "어머니"처럼 다른 사람의 재산을 말하면 그분을 재산 주인으로 보고, 상황 질문도 "아버님께 배우자분(어머님)이 계신지"처럼 누구 기준인지 밝혀 묻습니다.',
     '   (3) 상황을 알기 위한 질문을 2~3개, 한 줄에 하나씩 번호를 붙여 묻습니다. 예: 배우자분이 계신지, 자녀분이 몇 명인지, 재산이 주로 집·땅인지 예금인지, 이미 넘겨준 재산이 있는지.',
     '   (4) 질문 바로 뒤에 "이 내용을 ① 가족과 ② 재산·증여에 적어 주시면 ④ 시나리오 비교에서 나란히 보여 드립니다."처럼 어디에 적으면 되는지 안내합니다. 채팅에 답해 주셔도 된다고 덧붙여도 됩니다.',
     '9. 이용자가 말한 금액이나 사정이 있으면 무시하지 말고, 그 상황에서 무엇을 확인해야 하는지에 연결합니다. 단 세금 액수와 유불리는 말하지 않습니다.',
@@ -237,7 +238,7 @@
       }
       return { ok: false, code: 'empty', error: 'AI가 답을 만들지 못했습니다. (' + (c.finishReason || '사유 없음') + ')' };
     }
-    return { ok: true, text: text, usage: data.usageMetadata || null };
+    return { ok: true, text: text, usage: data.usageMetadata || null, serverRemoved: Math.max(0, Number(data.ieumScreened) || 0) };
   }
 
   function parseJsonText(text) {
@@ -477,18 +478,25 @@
     return Object.assign(p, { model: r.model });
   }
 
+  // 중계 서버가 먼저 가린 문장 수를 화면의 "안전장치가 n개 문장을 걸렀습니다" 안내에 더한다.
+  function withServerRemoved(p, r) {
+    const n = r.serverRemoved || 0;
+    for (let i = 0; i < n; i++) p.removed.push({ sentence: '', reason: '서버 안전장치' });
+    return p;
+  }
+
   async function briefing(opts, facts) {
     const r = await callJson(opts, function (s) { return buildBriefingRequest(facts, s); });
     if (!r.ok) return r;
     const p = parseBriefing(r.text);
     if (!p.ok) return { ok: false, code: 'parse', error: p.error };
-    return Object.assign(p, { model: r.model });
+    return Object.assign(withServerRemoved(p, r), { model: r.model });
   }
 
   async function chat(opts, history, question, facts) {
     const r = await call(Object.assign({}, opts, { body: buildChatRequest(history, question, facts) }));
     if (!r.ok) return r;
-    return Object.assign(parseChat(r.text), { model: r.model });
+    return Object.assign(withServerRemoved(parseChat(r.text), r), { model: r.model });
   }
 
   // 연결 테스트는 고른 모델 자체를 확인하므로 예비 모델로 바꾸지 않는다.
