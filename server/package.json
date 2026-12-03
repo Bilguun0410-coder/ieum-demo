@@ -1,0 +1,9 @@
+{
+  "name": "ieum-relay",
+  "private": true,
+  "description": "이음(IEUM) AI 중계 서버 - 브라우저와 Gemini 사이에서 키 보관·호출 제한·안전 규칙을 맡는다",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test ../tests/relay.test.js"
+  }
+}

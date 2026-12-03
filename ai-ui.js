@@ -41,6 +41,7 @@
   function opts(statusId, key) {
     return {
       key: key || settings.key,
+      relay: AI.RELAY_URL,
       model: settings.model,
       onRetry: function (i, n) {
         setStatus(statusId, 'Google AI 서버가 혼잡해 잠시 뒤 다시 시도하는 중입니다 (' + i + '/' + n + ')…');
@@ -51,10 +52,15 @@
     };
   }
 
+  // 키를 직접 넣었거나, 공용 중계 서버 주소가 설정되어 있으면 AI를 쓸 수 있다.
+  function connected() {
+    return !!(settings.key || AI.RELAY_URL);
+  }
+
   // 실행 전 공통 확인: 키, 이용 횟수
   function precheck(statusId) {
     if (busy) return false;
-    if (!settings.key) {
+    if (!connected()) {
       setStatus(statusId, 'AI 연결이 아직 설정되지 않았습니다. 관리자 화면의 "AI 설정"에서 API 키를 입력하세요.', 'warn');
       return false;
     }
@@ -93,7 +99,7 @@
 
   const CONN_MSG = 'AI 연결 전 · 관리자 > AI 설정에서 키를 입력하면 실제 AI가 동작합니다.';
   function connText() {
-    return settings.key ? '' : CONN_MSG;
+    return connected() ? '' : CONN_MSG;
   }
 
   // ---------- 서류 읽기 ----------
@@ -131,7 +137,7 @@
         '<button type="button" class="link" data-action="ai-doc-clear">다른 서류 고르기</button></div>';
     }
     refreshReadBtn();
-    setStatus('aiDocStatus', d ? (settings.key ? '"AI로 읽기"를 누르세요.' : connText()) : '');
+    setStatus('aiDocStatus', d ? (connected() ? '"AI로 읽기"를 누르세요.' : connText()) : '');
   }
 
   function refreshReadBtn() {

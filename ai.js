@@ -15,6 +15,9 @@
   const DEFAULT_MODEL = MODELS[0];
   // 고른 모델이 혼잡하면 한 번 더 시도할 예비 모델
   const FALLBACK_MODELS = ['gemini-3.5-flash-lite'];
+  // AI 중계 서버(server/ 폴더, Vercel) 주소. 관리자가 키를 넣지 않은 기기는 이 서버를 거쳐 AI를 쓴다.
+  // 배포 후 'https://<프로젝트 이름>.vercel.app/api/gemini' 형태로 채운다. 비워 두면 예전처럼 키가 있어야만 동작한다.
+  const RELAY_URL = 'https://ieum-relay-kappa.vercel.app/api/gemini';
   const ASSET_TYPES = ['부동산', '예금', '주식', '보험', '기타', '채무'];
   const CONFIDENCE = ['high', 'medium', 'low'];
   const MAX_AMOUNT = 9999999999999;
@@ -363,6 +366,13 @@
   }
 
   function baseError(status, m) {
+    // 중계 서버가 직접 거절한 경우 (서버 메시지 앞에 IEUM_ 표시가 붙는다)
+    if (/IEUM_LIMIT/.test(m)) return { code: 'limit', error: '지금 AI를 쓰는 사람이 많아 잠시 쉬는 중입니다. 1분 뒤 다시 시도하세요.' };
+    if (/IEUM_DAILY/.test(m)) return { code: 'limit', error: '오늘 준비된 AI 사용량을 모두 썼습니다. 내일 다시 시도해 주세요.' };
+    if (/IEUM_ORIGIN/.test(m)) return { code: 'origin', error: '허용되지 않은 주소에서 AI를 호출했습니다.' };
+    if (/IEUM_MODEL/.test(m)) return { code: 'model', error: '이 모델은 공용 AI 연결에서 쓸 수 없습니다. 관리자 > AI 설정에서 기본 모델로 바꾸세요.' };
+    if (/IEUM_NOKEY/.test(m)) return { code: 'server', error: 'AI 중계 서버 설정이 끝나지 않았습니다. 관리자에게 알려 주세요.' };
+    if (status === 413) return { code: 'too_big', error: '사진 파일이 커서 보낼 수 없습니다. 3MB 이하 사진으로 다시 시도하세요.' };
     if (status === 400 && /api key|API_KEY/i.test(m)) return { code: 'key', error: 'API 키가 올바르지 않습니다. 관리자 > AI 설정에서 다시 입력하세요.' };
     if (status === 400 && /schema|response_schema|responseSchema|Invalid JSON payload/i.test(m)) return { code: 'schema', error: '요청 형식이 이 모델과 맞지 않습니다.' };
     if (status === 400) return { code: 'bad', error: 'AI 요청이 거절되었습니다.' };
@@ -408,7 +418,9 @@
 
   async function callOnce(opts) {
     const key = String(opts.key || '').trim();
-    if (!key) return { ok: false, code: 'nokey', error: 'AI 연결이 설정되지 않았습니다. 관리자 > AI 설정에서 API 키를 입력하세요.' };
+    // 키가 없으면 중계 서버로 보낸다. 키는 서버에만 있어 브라우저에 노출되지 않는다.
+    const relay = !key && /^https:\/\//.test(String(opts.relay || '')) ? String(opts.relay) : '';
+    if (!key && !relay) return { ok: false, code: 'nokey', error: 'AI 연결이 설정되지 않았습니다. 관리자 > AI 설정에서 API 키를 입력하세요.' };
     const model = MODELS.indexOf(opts.model) >= 0 || /^[a-z0-9][a-z0-9.-]{2,60}$/.test(opts.model || '') ? opts.model : DEFAULT_MODEL;
     const doFetch = opts.fetch || (typeof fetch !== 'undefined' ? fetch.bind(root) : null);
     if (!doFetch) return { ok: false, code: 'network', error: '이 환경에서는 AI를 호출할 수 없습니다.' };
@@ -416,12 +428,19 @@
     const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, opts.timeoutMs || 60000) : null;
     let res;
     try {
-      res = await doFetch(ENDPOINT + encodeURIComponent(model) + ':generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify(opts.body),
-        signal: ctrl ? ctrl.signal : undefined
-      });
+      res = relay
+        ? await doFetch(relay, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: model, body: opts.body }),
+          signal: ctrl ? ctrl.signal : undefined
+        })
+        : await doFetch(ENDPOINT + encodeURIComponent(model) + ':generateContent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify(opts.body),
+          signal: ctrl ? ctrl.signal : undefined
+        });
     } catch (e) {
       if (timer) clearTimeout(timer);
       if (e && e.name === 'AbortError') return { ok: false, code: 'timeout', error: 'AI 응답이 너무 오래 걸려 중단했습니다. 다시 시도하세요.' };
@@ -485,6 +504,7 @@
     MODELS: MODELS,
     DEFAULT_MODEL: DEFAULT_MODEL,
     FALLBACK_MODELS: FALLBACK_MODELS,
+    RELAY_URL: RELAY_URL,
     MAX_IMAGE_BYTES: MAX_IMAGE_BYTES,
     BLOCKED: BLOCKED,
     SYSTEM_RULES: SYSTEM_RULES,
