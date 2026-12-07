@@ -655,3 +655,46 @@ footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 18
   a { color: #000; text-decoration: none; }
   table { font-size: 10pt; }
 }
+/* 모바일 화면 최적화 (768px 이하) */
+@media (max-width: 768px) {
+  /* ① 상단(로고 · 글자 크기 버튼) 한 줄 정렬 */
+  header, .header, .top-bar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  /* 로고 및 제목 줄바꿈 방지 */
+  header h1, .logo {
+    font-size: 1.1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
+  }
+
+  /* 글자 크기 버튼 영역 축소 방지 */
+  .font-controls, .font-size-buttons {
+    display: flex;
+    flex-shrink: 0;
+    gap: 4px;
+  }
+
+  .font-controls button, .font-size-buttons button {
+    padding: 4px 8px;
+    font-size: 0.8rem;
+  }
+
+  /* ② AI 도우미 답변 말풍선 가로폭 확장 */
+  .chat-message.ai, .ai-bubble, .assistant-message {
+    max-width: 88% !important; /* 기존 좁은 너비 해제 */
+    width: fit-content;
+    padding: 12px 14px;
+    line-height: 1.5;
+    word-break: keep-all; /* 한글 단어 단위 줄바꿈 */
+  }
+}
