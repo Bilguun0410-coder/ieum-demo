@@ -565,7 +565,8 @@ async function step(name, fn) {
     await page.fill('#chatInput', '다른 질문');
     await page.click('#chatSend');
     await page.waitForSelector('.msg.sys');
-    assert.match(await page.textContent('.msg.sys'), /무료 사용량/);
+    assert.match(await page.textContent('.msg.sys'), /AI가 바빠서/);
+    assert.match(await page.textContent('.msg.sys'), /이용 횟수는 줄지 않았어요/);
     assert.equal(await wallet(), before);
     aiMode = 'ok';
   });

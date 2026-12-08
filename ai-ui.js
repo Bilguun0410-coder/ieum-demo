@@ -44,10 +44,10 @@
       relay: AI.RELAY_URL,
       model: settings.model,
       onRetry: function (i, n) {
-        setStatus(statusId, 'Google AI 서버가 혼잡해 잠시 뒤 다시 시도하는 중입니다 (' + i + '/' + n + ')…');
+        setStatus(statusId, 'AI를 쓰는 사람이 많아 조금 기다렸다가 다시 보내고 있어요 (' + i + '/' + n + ')… 그대로 기다려 주세요.');
       },
       onFallback: function (m) {
-        setStatus(statusId, '선택한 모델이 혼잡해 예비 모델(' + m + ')로 다시 시도하는 중입니다…');
+        setStatus(statusId, '다른 AI로 바꿔서 한 번 더 해 보고 있어요… 그대로 기다려 주세요.');
       }
     };
   }
@@ -65,10 +65,34 @@
       return false;
     }
     if (STORE.aiLeft() <= 0) {
-      setStatus(statusId, 'AI 이용 횟수가 남아 있지 않습니다. 이용권 화면에서 구매하세요.', 'warn');
+      setStatus(statusId, 'AI를 쓸 수 있는 횟수를 다 썼어요. 위쪽 "이용권"에서 횟수를 채울 수 있어요.', 'warn');
       return false;
     }
     return true;
+  }
+
+  // AI가 실패했을 때 어르신이 읽을 쉬운 안내 문구.
+  // 원래 문구(기술 정보 포함)는 관리자 "연결 테스트"와 브라우저 콘솔(info)에서 그대로 볼 수 있다.
+  // 실패하면 이용 횟수를 차감하지 않으므로 그 사실을 함께 알려 안심시킨다.
+  function friendly(r) {
+    const code = (r && r.code) || '';
+    const raw = (r && r.error) || '';
+    try { if (window.console) window.console.info('[IEUM AI]', code, raw); } catch (e) { /* 무시 */ }
+    const keep = ' 이용 횟수는 줄지 않았어요.';
+    if (code === 'limit') {
+      return /오늘/.test(raw) ? '오늘 준비된 AI 사용량을 모두 썼어요. 내일 다시 해 주세요.' + keep
+        : '지금 AI를 쓰는 사람이 많아요. 1분쯤 뒤에 다시 눌러 주세요.' + keep;
+    }
+    if (code === 'server' || code === 'quota' || code === 'timeout' || code === 'empty') {
+      return '지금 AI가 바빠서 답을 받지 못했어요. 1~2분 뒤에 다시 눌러 주세요.' + keep;
+    }
+    if (code === 'network') return '인터넷 연결이 끊긴 것 같아요. 연결을 확인한 뒤 다시 눌러 주세요.' + keep;
+    if (code === 'too_big') return '사진이 너무 커서 보낼 수 없어요. 3MB보다 작은 사진으로 다시 해 주세요.' + keep;
+    if (code === 'blocked') return 'AI가 이 내용에는 답하지 않았어요. 질문을 조금 바꿔서 다시 해 보세요.' + keep;
+    if (code === 'parse') return 'AI 답을 정리하지 못했어요. 한 번 더 눌러 주세요.' + keep;
+    // 키·모델·요청 형식 문제: 직접 키를 넣은 관리자에게는 원래 문구가 더 쓸모 있다.
+    if (settings.key && raw) return raw;
+    return 'AI 연결에 문제가 생겼어요. 잠시 뒤 다시 해 보시고, 계속 안 되면 진행 담당자에게 알려 주세요.' + keep;
   }
 
   function setStatus(id, text, level) {
@@ -181,11 +205,11 @@
     if (!$('aiConsent').checked) return setStatus('aiDocStatus', '가상 자료이며 AI로 전송된다는 데 먼저 동의해 주세요.', 'warn');
     if (!precheck('aiDocStatus')) return;
     setBusy(true, 'aiReadBtn', 'AI가 서류를 읽는 중…');
-    setStatus('aiDocStatus', 'AI가 서류를 읽고 있습니다. 10~30초 걸릴 수 있습니다.');
+    setStatus('aiDocStatus', 'AI가 서류를 읽고 있어요. 10~30초쯤 걸리니 화면을 닫지 말고 기다려 주세요.');
     const r = await AI.extract(opts('aiDocStatus'), doc.mime, doc.base64);
     setBusy(false, 'aiReadBtn');
     if (!r.ok) {
-      setStatus('aiDocStatus', r.error, 'warn');
+      setStatus('aiDocStatus', friendly(r), 'warn');
       refreshReadBtn();
       return;
     }
@@ -279,10 +303,10 @@
     const facts = APP.aiFacts();
     const stamp = APP.factsStamp();
     setBusy(true, 'aiBriefBtn', 'AI가 브리핑을 쓰는 중…');
-    setStatus('aiBriefStatus', '리포트에 포함한 정보만 AI로 보내는 중입니다.');
+    setStatus('aiBriefStatus', 'AI가 브리핑을 쓰고 있어요. 리포트에 넣기로 한 정보만 보냈어요. 30초쯤 걸려요.');
     const r = await AI.briefing(opts('aiBriefStatus'), facts);
     setBusy(false, 'aiBriefBtn');
-    if (!r.ok) return setStatus('aiBriefStatus', r.error, 'warn');
+    if (!r.ok) return setStatus('aiBriefStatus', friendly(r), 'warn');
     STORE.useAi('상담 브리핑');
     APP.setBriefing({ summary: r.summary, missing: r.missing, questions: r.questions, removed: r.removed.length, model: r.model, at: new Date().toISOString(), stamp: stamp });
     setStatus('aiBriefStatus', '브리핑을 만들었습니다.' + (r.removed.length ? ' 안전장치가 ' + r.removed.length + '개 문장을 걸렀습니다.' : ''), 'ok');
@@ -319,11 +343,11 @@
     renderChat();
     $('chatInput').value = '';
     setBusy(true, 'chatSend', '답을 쓰는 중…');
-    setStatus('chatStatus', 'AI가 답을 쓰고 있습니다.');
+    setStatus('chatStatus', 'AI가 답을 쓰고 있어요. 잠시만 기다려 주세요.');
     const r = await AI.chat(opts('chatStatus'), history, q, $('chatContext').checked ? APP.aiFacts() : null);
     setBusy(false, 'chatSend');
     if (!r.ok) {
-      chat.push({ role: 'error', text: r.error });
+      chat.push({ role: 'error', text: friendly(r) });
       setStatus('chatStatus', '');
     } else {
       STORE.useAi('도우미 질문');
