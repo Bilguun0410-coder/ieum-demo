@@ -655,46 +655,25 @@ footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 18
   a { color: #000; text-decoration: none; }
   table { font-size: 10pt; }
 }
-/* 모바일 화면 최적화 (768px 이하) */
+/* 모바일 화면 최적화 (768px 이하)
+   12/7 수정의 의도(상단 줄 수 줄이기, AI 말풍선 넓히기)를 실제 클래스 이름에 맞춰 다시 적용 */
 @media (max-width: 768px) {
-  /* ① 상단(로고 · 글자 크기 버튼) 한 줄 정렬 */
-  header, .header, .top-bar {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
-  }
+  /* ① 상단: 1줄 = 로고 + 이용권, 2줄 = 글자 크기 버튼 (기존 3줄 → 2줄) */
+  .appbar-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; padding: 8px 12px; }
+  .brand { min-height: 40px; }
+  .brand-text small { display: none; }
+  .appbar-actions { display: contents; }
+  .wallet-chip { grid-column: 2; grid-row: 1; justify-self: end; white-space: nowrap; }
+  .brand { grid-column: 1; grid-row: 1; min-width: 0; }
+  .view-ctl { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: nowrap; width: 100%; }
+  .view-ctl .seg { flex: 1 1 0; padding: 4px 6px; white-space: nowrap; }
+  .view-label { display: none; }
+  #adminBtn:not([hidden]) { grid-column: 1 / -1; grid-row: 3; }
 
-  /* 로고 및 제목 줄바꿈 방지 */
-  header h1, .logo {
-    font-size: 1.1rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin: 0;
-  }
-
-  /* 글자 크기 버튼 영역 축소 방지 */
-  .font-controls, .font-size-buttons {
-    display: flex;
-    flex-shrink: 0;
-    gap: 4px;
-  }
-
-  .font-controls button, .font-size-buttons button {
-    padding: 4px 8px;
-    font-size: 0.8rem;
-  }
-
-  /* ② AI 도우미 답변 말풍선 가로폭 확장 */
-  .chat-message.ai, .ai-bubble, .assistant-message {
-    max-width: 88% !important; /* 기존 좁은 너비 해제 */
-    width: fit-content;
-    padding: 12px 14px;
-    line-height: 1.5;
-    word-break: keep-all; /* 한글 단어 단위 줄바꿈 */
-  }
+  /* ② AI 도우미 답변 말풍선: 'AI' 표시를 말풍선 위로 올려 가로폭을 다 쓰도록 */
+  .chat { padding: 10px; }
+  .msg .bubble { max-width: 90%; word-break: keep-all; line-height: 1.55; }
+  .msg.ai { flex-direction: column; gap: 4px; }
+  .msg.ai .avatar { width: 28px; height: 28px; border-radius: 8px; }
+  .msg.ai .bubble { max-width: 100%; }
 }
