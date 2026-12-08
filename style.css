@@ -235,6 +235,14 @@ html[data-contrast="high"] .hero { background: #000; }
   border-radius: 999px;
   padding: 3px 12px;
 }
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px 24px;
+  align-items: center;
+}
+.hero-art { margin: 0; }
+.hero-art img { display: block; width: 100%; max-width: 380px; height: auto; margin-left: auto; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 button.primary.on-dark { background: #fff; color: var(--primary); border-color: #fff; }
 button.secondary.on-dark { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .7); }
@@ -617,6 +625,8 @@ footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 18
   .wallet { grid-template-columns: repeat(2, 1fr); }
   .form-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   ol.steps { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-art img { max-width: 240px; margin: 0 auto; }
 }
 @media (max-width: 560px) {
   .appbar-inner { padding: 8px 12px; }
@@ -639,6 +649,7 @@ footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 18
 
 /* ---------- 인쇄: 리포트 본문만 ---------- */
 @media print {
+  .hero-art { display: none; }
   :root { --fs: 12pt; }
   html[data-size] { font-size: 12pt; }
   body { background: #fff; color: #000; }
