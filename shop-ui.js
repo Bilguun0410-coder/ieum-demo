@@ -196,7 +196,7 @@
       }
       body.innerHTML =
         '<div class="co-done"><div class="done-mark" aria-hidden="true">✓</div><h2 id="checkoutTitle" tabindex="-1">결제가 완료되었습니다</h2>' +
-        '<p class="muted">모의 결제 · 실제 청구 없음</p>' +
+        '<p class="muted">테스트 결제 · 실제 청구 없음</p>' +
         '<dl class="receipt"><dt>주문번호</dt><dd class="mono">' + h(o.no) + '</dd><dt>상품</dt><dd>' + h(o.name) + '</dd><dt>결제 금액</dt><dd>' + won(o.price) + '</dd><dt>결제 수단</dt><dd>' + h(S.METHODS[o.method]) + '</dd></dl>' +
         given +
         '<div class="btn-row"><button type="button" class="primary" data-action="dlg-close" data-dlg="checkoutDlg">확인</button></div></div>';
@@ -207,14 +207,14 @@
     const bal = shop.wallet.balance;
     const balOk = p.kind !== 'gift' && bal >= p.price;
     body.innerHTML =
-      '<h2 id="checkoutTitle">결제하기 <span class="badge warn">모의 결제</span></h2>' +
+      '<h2 id="checkoutTitle">결제하기 <span class="badge warn">테스트 결제</span></h2>' +
       '<div class="co-item"><div><b>' + h(p.name) + '</b><div class="sub">' + h(p.desc) + '</div></div><strong>' + won(p.price) + '</strong></div>' +
       '<fieldset class="include"><legend>결제 수단</legend>' +
-      '<label class="check"><input type="radio" name="coMethod" value="card"> 모의 신용카드 <span class="sub">(카드번호 입력 없음)</span></label>' +
-      '<label class="check"><input type="radio" name="coMethod" value="easy"> 모의 간편결제</label>' +
+      '<label class="check"><input type="radio" name="coMethod" value="card"> 신용카드 <span class="sub">(테스트 · 카드번호 입력 없음)</span></label>' +
+      '<label class="check"><input type="radio" name="coMethod" value="easy"> 간편결제 <span class="sub">(테스트)</span></label>' +
       '<label class="check"><input type="radio" name="coMethod" value="balance"' + (balOk ? '' : ' disabled') + '> 금액권 잔액 <span class="sub">(잔액 ' + won(bal) + (p.kind === 'gift' ? ', 금액권 구매에는 사용 불가' : '') + ')</span></label>' +
       '</fieldset>' +
-      '<label class="check"><input type="checkbox" id="coAgree"> 실제 결제가 아닌 <b>시연용 모의 결제</b>임을 확인했습니다</label>' +
+      '<label class="check"><input type="checkbox" id="coAgree"> 실제로 청구되지 않는 <b>테스트 결제</b>임을 확인했습니다</label>' +
       '<p class="form-error" id="coError" role="alert">' + h(error || '') + '</p>' +
       '<div class="btn-row"><button type="button" class="primary" id="coPay" data-action="co-pay">' + won(p.price) + ' 결제하기</button>' +
       '<button type="button" class="secondary" data-action="dlg-close" data-dlg="checkoutDlg">취소</button></div>';
@@ -224,7 +224,7 @@
     const m = document.querySelector('input[name="coMethod"]:checked');
     if (!m) return renderCheckout('결제 수단을 선택하세요.');
     if (!$('coAgree').checked) {
-      $('coError').textContent = '모의 결제임을 확인해 주세요.';
+      $('coError').textContent = '테스트 결제임을 확인해 주세요.';
       $('coAgree').focus();
       return;
     }
@@ -366,7 +366,7 @@
     $('adminBtn').classList.toggle('on', on);
     $('adminBody').hidden = !on;
     $('adminGate').innerHTML = on
-      ? '<p class="muted">관리자 모드로 접속 중입니다. 이 화면은 시연용이며, 실제 서비스에서는 서버 인증과 권한 관리가 필요합니다.</p>'
+      ? '<p class="muted">관리자 모드로 접속 중입니다.</p>'
       : '<p>관리자 로그인이 필요합니다.</p><button type="button" class="primary" data-action="admin-open">로그인</button>';
     if (!on) return;
 
@@ -375,7 +375,7 @@
     $('adminStats').innerHTML =
       '<div class="wallet">' +
       tile('이용권 매출 (VAT 포함)', won(st.revenue), '공급가 ' + won(st.supply)) +
-      tile('결제 / 환불', st.orders + '건 / ' + st.refunds + '건', '모의 주문 기준') +
+      tile('결제 / 환불', st.orders + '건 / ' + st.refunds + '건', '테스트 결제 기준') +
       tile('금액권 판매', won(st.giftSales), '미사용 잔액 ' + won(st.outstandingGift)) +
       tile('준비 패키지 판매', st.packages + '건', '추정 공헌이익 ' + won(st.contribution)) +
       '</div>' +
@@ -437,7 +437,7 @@
     } else if (act === 'copy-code') copyCode(el.dataset.code);
     else if (act === 'refund') {
       const o = shop.orders.find(function (x) { return x.id === el.dataset.id; });
-      if (!o || !window.confirm('"' + o.name + '" 주문(' + won(o.price) + ')을 환불할까요? 모의 결제라 실제 돈은 오가지 않습니다.')) return;
+      if (!o || !window.confirm('"' + o.name + '" 주문(' + won(o.price) + ')을 환불할까요? 테스트 결제라 실제 돈은 오가지 않습니다.')) return;
       const r = S.refund(shop, o.id, now);
       if (!r.ok) window.alert(r.error);
       else changed('환불했습니다.');

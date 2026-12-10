@@ -476,7 +476,7 @@
     }
     if (state.sample) {
       parts.push(
-        '<div class="banner"><p><b>가상 샘플 데이터</b>가 들어 있습니다. 실제 정보가 아닙니다.</p>' +
+        '<div class="banner"><p><b>샘플 데이터</b>로 둘러보는 중입니다.</p>' +
           '<button type="button" class="secondary small" data-action="clear-sample">샘플 지우고 직접 입력하기</button></div>'
       );
     }
@@ -804,7 +804,7 @@
       .map(function (x) { return x[1]; });
     let out = '<div class="doc-head"><h2>상담 준비 리포트</h2>' +
       (issue ? '<span class="issue-no">발급번호 ' + h(issue.no) + '</span>' : '<span class="issue-no preview-tag">미리보기 · 발급 전</span>') + '</div>';
-    out += '<p class="meta">작성일 ' + h(today) + (issue ? ' · 발급 ' + h(fmtTime(issue.at)) : '') + ' · 이음(IEUM) 시연용 프로토타입으로 작성' + (state.sample ? ' · <b>가상 샘플 데이터 (실제 정보 아님)</b>' : '') + '</p>';
+    out += '<p class="meta">작성일 ' + h(today) + (issue ? ' · 발급 ' + h(fmtTime(issue.at)) : '') + ' · 이음(IEUM)에서 작성' + (state.sample ? ' · 샘플 데이터' : '') + '</p>';
     out +=
       '<div class="disclaimer">이 문서는 법률·세무 자문이 아니라, 이용자가 직접 입력한 정보를 정리한 상담 준비 자료입니다. 점수와 합산 검토 분류는 고정된 규칙으로, "AI 상담 브리핑"은 생성형 AI로 작성했으며 AI 작성 부분은 따로 표시했습니다. 세액은 계산하지 않았고, 금액은 이용자가 입력한 값으로 세법상 평가액이 아닙니다.</div>';
 
