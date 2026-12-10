@@ -8,7 +8,7 @@
   <title>이음 IEUM | AI 자산승계 준비</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314306a'/%3E%3Ccircle cx='12.5' cy='16' r='6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='19.5' cy='16' r='6' fill='none' stroke='%235fd3c5' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -84,19 +84,20 @@
       </button>
     </div>
 
-    <div class="card" id="homeReadiness"></div>
-
     <div class="card">
-      <h2>이렇게 진행해요</h2>
-      <ol class="steps">
-        <li><button type="button" class="step" data-action="tab" data-tab="family"><b>① 가족</b><span>배우자·자녀 등 관계를 입력하고 직접 확인합니다.</span></button></li>
-        <li><button type="button" class="step" data-action="tab" data-tab="assets"><b>② 재산·증여</b><span>서류 사진을 AI로 읽거나 직접 입력합니다.</span></button></li>
-        <li><button type="button" class="step" data-action="tab" data-tab="check"><b>③ 준비 점검</b><span>빠진 정보와 사전증여 합산 검토 대상을 규칙으로 분류합니다.</span></button></li>
-        <li><button type="button" class="step" data-action="tab" data-tab="scenario"><b>④ 시나리오 비교</b><span>증여·상속·배분을 놓고 확인할 쟁점을 비교합니다.</span></button></li>
-        <li><button type="button" class="step" data-action="tab" data-tab="will"><b>⑤ 유언 의사</b><span>남기고 싶은 뜻을 정리합니다. (법적 효력 없음)</span></button></li>
-        <li><button type="button" class="step" data-action="tab" data-tab="report"><b>⑥ 상담 리포트</b><span>AI 브리핑을 더해 상담용 리포트를 발급합니다.</span></button></li>
+      <h2>이렇게 진행해요 <small class="h-sub">간단한 6단계로 준비하세요</small></h2>
+      <ol class="steps steps-flow">
+        <li><button type="button" class="step" data-action="tab" data-tab="family"><span class="step-icon" aria-hidden="true"><i>1</i><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5M14.5 14.2c.8-.5 1.6-.7 2.5-.7 2.4 0 4.2 1.9 4.2 4.5"/></svg></span><b>가족 등록</b><span>배우자·자녀 등 관계를 입력하고 직접 확인합니다.</span></button></li>
+        <li><button type="button" class="step" data-action="tab" data-tab="assets"><span class="step-icon" aria-hidden="true"><i>2</i><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg></span><b>재산·증여 입력</b><span>서류 사진을 AI로 읽거나 직접 입력합니다.</span></button></li>
+        <li><button type="button" class="step" data-action="tab" data-tab="check"><span class="step-icon" aria-hidden="true"><i>3</i><svg viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 3.5h6v3H9zM8.5 11.5l1.5 1.5 3-3M8.5 16.5l1.5 1.5 3-3M15 12h1.5M15 17h1.5"/></svg></span><b>준비 점검</b><span>빠진 정보와 사전증여 합산 검토 대상을 규칙으로 분류합니다.</span></button></li>
+        <li><button type="button" class="step" data-action="tab" data-tab="scenario"><span class="step-icon" aria-hidden="true"><i>4</i><svg viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z"/></svg></span><b>시나리오 비교</b><span>증여·상속·배분을 놓고 확인할 쟁점을 비교합니다.</span></button></li>
+        <li><button type="button" class="step" data-action="tab" data-tab="will"><span class="step-icon" aria-hidden="true"><i>5</i><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20.5H6zM9 11h6M9 15h4M14.5 19.5l5-5 1.5 1.5-5 5h-1.5z"/></svg></span><b>유언 의사 작성</b><span>남기고 싶은 뜻을 정리합니다. (법적 효력 없음)</span></button></li>
+        <li><button type="button" class="step" data-action="tab" data-tab="report"><span class="step-icon" aria-hidden="true"><i>6</i><svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-5M12 20V10M17 20V6"/></svg></span><b>상담 리포트 확인</b><span>AI 브리핑을 더해 상담용 리포트를 발급합니다.</span></button></li>
       </ol>
+      <p class="home-notice" role="note"><span aria-hidden="true">!</span>이음은 세무·법률 자문이 아니라 상담 준비를 돕는 참고용 서비스입니다. 세액·유불리·법적 효력은 전문가에게 확인하세요.</p>
     </div>
+
+    <div class="card" id="homeReadiness"></div>
 
     <div class="card">
       <h2>누가 무엇을 하나요</h2>
