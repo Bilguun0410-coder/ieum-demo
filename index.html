@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="이음(IEUM): AI가 서류를 읽고 상담 질문을 정리해 주는 시니어 자산승계 준비 서비스 (시연용)">
+  <meta name="description" content="이음(IEUM): AI가 서류를 읽고 상담 질문을 정리해 주는 시니어 자산승계 준비 서비스">
   <meta name="theme-color" content="#14306a">
   <title>이음 IEUM | AI 자산승계 준비</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314306a'/%3E%3Ccircle cx='12.5' cy='16' r='6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='19.5' cy='16' r='6' fill='none' stroke='%235fd3c5' stroke-width='3'/%3E%3C/svg%3E">
@@ -121,12 +121,12 @@
         <div><b>89,000원</b><span>자산승계 준비 패키지: 리포트 발급 + AI 30회</span></div>
         <div><b>연 59,000원</b><span>가족 기록관리: 리포트 무제한 재발급 + AI 50회</span></div>
       </div>
-      <p class="muted">가격은 검증 전 가설이며, 이 시연판의 결제는 <b>모의 결제</b>라 실제로 돈이 나가지 않습니다.</p>
+      <p class="muted">현재 결제는 <b>테스트 결제</b>로 운영되어 실제로 청구되지 않습니다.</p>
       <button type="button" class="secondary" data-action="tab" data-tab="store">이용권 보러 가기</button>
     </div>
 
     <div class="card">
-      <h2>이 시연판에 대해</h2>
+      <h2>개인정보와 이용 안내</h2>
       <ul class="plain">
         <li>입력한 정보는 <b>이 기기의 브라우저에만 저장</b>됩니다. AI 기능을 쓸 때만 해당 내용이 Google Gemini로 전송됩니다.</li>
         <li>실명, 계좌번호, 실제 서류는 넣지 마세요. 가명과 가상 금액, 앱에 들어 있는 견본 서류를 사용하세요.</li>
@@ -423,7 +423,7 @@
   <section id="store" class="panel" hidden aria-labelledby="h-store">
     <div class="card">
       <h2 id="h-store" tabindex="-1">이용권</h2>
-      <div class="notice">시연용 <b>모의 결제</b>입니다. 실제로 돈이 나가지 않으며 카드번호를 입력받지 않습니다.</div>
+      <div class="notice"><b>테스트 결제</b> · 실제 청구 없음. 카드번호는 입력받지 않습니다.</div>
       <div class="wallet" id="walletView"></div>
     </div>
     <div class="card">
@@ -496,12 +496,12 @@
     </div>
     <div id="adminBody" hidden>
       <div class="card">
-        <h3>모의 매출 현황</h3>
+        <h3>매출 현황 (테스트 결제)</h3>
         <div id="adminStats"></div>
       </div>
       <div class="card ai-card">
         <div class="ai-head"><span class="ai-badge">AI</span><h3>AI 설정 (Google Gemini)</h3></div>
-        <div class="notice">실제 서비스에서는 API 키를 서버에만 보관합니다. 이 시연판은 키를 <b>이 기기 브라우저에만</b> 저장하고 저장소·내려받기 파일에는 넣지 않습니다. 발표가 끝나면 키를 삭제하세요.</div>
+        <div class="notice">AI는 <b>중계 서버에 보관된 키</b>로 동작하므로 여기에 키를 넣지 않아도 됩니다. 키를 넣으면 이 기기에서만 그 키를 우선 사용하며, 저장소·내려받기 파일에는 넣지 않습니다.</div>
         <form id="aiKeyForm" novalidate>
           <div class="form-grid">
             <div class="span2">
@@ -545,14 +545,14 @@
           <label for="codeAmount" class="sr">금액</label>
           <input id="codeAmount" type="number" min="1000" step="1000" inputmode="numeric" placeholder="금액 (예: 100000)">
           <label for="codeMemo" class="sr">메모</label>
-          <input id="codeMemo" maxlength="40" autocomplete="off" placeholder="메모 (예: 발표 시연용)">
+          <input id="codeMemo" maxlength="40" autocomplete="off" placeholder="메모 (예: 이벤트 지급)">
           <button type="submit" class="primary">발급</button>
         </form>
         <p class="form-error" id="codeError" role="alert"></p>
         <div id="adminCodes" class="table-wrap"></div>
       </div>
       <div class="card">
-        <h3>이용권 직접 지급 (시연용)</h3>
+        <h3>이용권 직접 지급</h3>
         <form id="grantForm" class="inline-form" novalidate>
           <label for="grantAi">AI 횟수</label><input id="grantAi" type="number" min="0" step="1" value="10">
           <label for="grantReport">리포트 장수</label><input id="grantReport" type="number" min="0" step="1" value="1">
@@ -599,14 +599,14 @@
   </form>
 </dialog>
 
-<footer>© 2026 IEUM · 시연용 프로토타입 · AI 결과는 초안이며 법률·세무 자문이 아닙니다 · 실제 개인정보를 입력하지 마세요</footer>
+<footer>© 2026 IEUM · AI 결과는 초안이며 법률·세무 자문이 아닙니다 · 실제 개인정보를 입력하지 마세요</footer>
 
 <!-- ?v= 숫자: 파일을 고칠 때 올리면 브라우저가 예전 파일 대신 새 파일을 받는다 -->
 <script src="logic.js?v=5"></script>
-<script src="commerce.js?v=5"></script>
+<script src="commerce.js?v=6"></script>
 <script src="ai.js?v=5"></script>
-<script src="app.js?v=5"></script>
-<script src="shop-ui.js?v=5"></script>
+<script src="app.js?v=6"></script>
+<script src="shop-ui.js?v=6"></script>
 <script src="ai-ui.js?v=6"></script>
 </body>
 </html>

@@ -344,7 +344,7 @@ async function step(name, fn) {
     assert.equal(await page.locator('#issueBox [data-tab="store"]').count(), 1, '발급권이 없으면 구매 버튼');
   });
 
-  await step('모의 결제: 결제 수단·확인 없이는 진행 안 됨, 완료 후 이용권 지급', async () => {
+  await step('테스트 결제: 결제 수단·확인 없이는 진행 안 됨, 완료 후 이용권 지급', async () => {
     await tab('store');
     await page.click('#productGrid [data-id="package"]');
     assert.equal(await page.locator('#checkoutDlg').isVisible(), true);
@@ -352,7 +352,7 @@ async function step(name, fn) {
     assert.match(await page.textContent('#coError'), /결제 수단/);
     await page.check('input[name="coMethod"][value="card"]');
     await page.click('#coPay');
-    assert.match(await page.textContent('#coError'), /모의 결제임을 확인/);
+    assert.match(await page.textContent('#coError'), /테스트 결제임을 확인/);
     assert.equal(await page.locator('input[name="coMethod"][value="balance"]').isDisabled(), true, '잔액 부족');
     await page.check('#coAgree');
     await page.click('#coPay');

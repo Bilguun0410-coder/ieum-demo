@@ -25,7 +25,7 @@
     bepMonthly: 279
   };
 
-  const METHODS = { card: '모의 신용카드', easy: '모의 간편결제', balance: '금액권 잔액' };
+  const METHODS = { card: '신용카드(테스트)', easy: '간편결제(테스트)', balance: '금액권 잔액' };
 
   function defaultProducts() {
     return [
@@ -215,7 +215,7 @@
     if (o.method === 'balance') shop.wallet.balance += o.price;
     o.status = 'refunded';
     o.refundedAt = now;
-    pushLog(shop, now, 'refund', o.no + ' 환불 (' + (o.method === 'balance' ? '금액권 잔액으로 복원' : '모의 결제 취소') + ')');
+    pushLog(shop, now, 'refund', o.no + ' 환불 (' + (o.method === 'balance' ? '금액권 잔액으로 복원' : '테스트 결제 취소') + ')');
     return { ok: true, order: o };
   }
 
